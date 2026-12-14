@@ -2,10 +2,11 @@
   <img src="assets/hero.svg" alt="Jam Jam API: turn a song into a songbook with one request. The Jam Jam mushroom plays the ukulele next to a song sheet, a chord diagram and the PDF, ChordPro, MIDI, MusicXML and synced lyrics outputs." width="100%">
 </p>
 
-<p align="center">Part of <b>Jam Jam</b>, a free chord, key and tempo detector: <a href="https://github.com/titouannwtt/jam-jam">overview</a> · <a href="https://jam-jam.org/app/detection">web tool</a> · <a href="https://play.google.com/store/apps/details?id=com.jamjam">Android</a> · <a href="https://testflight.apple.com/join/fx95DYFE">iOS beta</a> · <a href="https://github.com/titouannwtt/jam-jam-assets">models and sounds</a></p>
+<p align="center">Part of <b>Jam Jam</b>, a free audio-to-guitar-tab, chord, key and tempo toolkit: <a href="https://github.com/titouannwtt/jam-jam">overview</a> · <a href="https://jam-jam.org/melody-detector/">audio to guitar tab</a> · <a href="https://jam-jam.org/songsterr-alternative/">Songsterr alternative</a> · <a href="https://play.google.com/store/apps/details?id=com.jamjam">Android</a> · <a href="https://apps.apple.com/app/id6789986580">iOS</a> · <a href="https://github.com/titouannwtt/jam-jam-assets">models and sounds</a></p>
 
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#audio-to-guitar-tab-pdf-ascii-json-midi-musicxml"><b>Audio to Guitar Tab</b></a> ·
   <a href="#how-a-job-works"><b>How a job works</b></a> ·
   <a href="#mastering"><b>Mastering</b></a> ·
   <a href="#api-keys-and-scopes"><b>Keys and scopes</b></a> ·
@@ -15,15 +16,15 @@
 
 ## What is this?
 
-Runnable examples for the [Jam Jam](https://jam-jam.org/?utm_source=github&utm_medium=repo&utm_campaign=api-examples) REST API, in `curl`, JavaScript (Node 20+, no dependency) and Python (3.10+, `requests`). The API turns music files, links and text into a songbook (chords, lyrics, structure) or into portable exports, with the same conversion engine as the Jam Jam app.
+Runnable examples for the [Jam Jam](https://jam-jam.org/?utm_source=github&utm_medium=repo&utm_campaign=api-examples) REST API, in `curl`, JavaScript (Node 20+, no dependency) and Python (3.10+, `requests`). The API turns audio files (MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, AIFF, WebM), music files, links and text into playable guitar tablature (`pdf-tab`, `pdf-sheet`, `ascii-tab`, `melody-json`, `midi`, `musicxml`), a songbook (chords, lyrics, structure) or portable exports, with the same engine as the Jam Jam app.
 
-What comes out: Jam Jam's songbook format, PDF, plain text, ChordPro, PNG, HTML, synced lyrics (`.lrc`, `.srt`), and, from a source that carries a melody, MIDI and MusicXML. The API can also read and write your private notebook (songs and playlists), read what other accounts have published, and [master an audio file](#mastering) on the server.
+What comes out: printable guitar tablature PDF (`pdf-tab`), sheet music PDF (`pdf-sheet`), 6-string ASCII tab (`ascii-tab`), structured melody JSON (`melody-json`), MIDI, MusicXML, Jam Jam's songbook format, chord PDFs, plain text, ChordPro, PNG, HTML and synced lyrics (`.lrc`, `.srt`). The API can also read and write your private notebook (songs and playlists), read what other accounts have published, and [master an audio file](#mastering) on the server.
 
 - **Base URL:** `https://jam-jam.org/api/v1`
 - **Contract (OpenAPI 3):** <https://jam-jam.org/api/v1/openapi.json> (source of truth, read it for every field)
 - **Documentation:** [jam-jam.org/developers](https://jam-jam.org/developers/?utm_source=github&utm_medium=repo&utm_campaign=api-examples)
 
-The examples were written against contract version 0.6.0. If this README and the contract ever disagree, the contract wins.
+The examples were written against contract version 0.7.0. If this README and the contract ever disagree, the contract wins.
 
 ## Quick start
 
@@ -58,6 +59,26 @@ curl/03-convert-text.sh txt                 # ChordPro text -> plain text, print
 curl/04-poll-job.sh <job_id>                # poll until done
 curl/06-download-result.sh <job_id>         # saves the file in ./out
 curl/07-download-songbook.sh <job_id>       # the songbook JSON
+curl/15-audio-to-guitar-tab.sh solo.mp3 pdf-tab   # MP3/WAV/FLAC -> printable guitar tab PDF
+```
+
+## Audio to Guitar Tab (PDF, ASCII, JSON, MIDI, MusicXML)
+
+Transcribe any local audio file (MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, AIFF, WebM) into a printable guitar tab PDF (`pdf-tab`), sheet music PDF (`pdf-sheet`), 6-string ASCII tab (`ascii-tab`), structured melody JSON (`melody-json`), `midi`, or `musicxml` through `POST /api/v1/jobs` (or via MCP with `jj_audio_to_tab` in `@jam-jam/convert-mcp`):
+
+```sh
+# curl
+curl/15-audio-to-guitar-tab.sh riff.mp3 pdf-tab guitar standard
+curl/04-poll-job.sh <job_id>
+curl/06-download-result.sh <job_id>
+
+# JavaScript (Node 20+)
+node javascript/audio-to-guitar-tab.mjs riff.mp3 --output pdf-tab --tuning drop-d --capo auto
+node javascript/audio-to-guitar-tab.mjs riff.mp3 --output ascii-tab
+
+# Python (3.10+)
+python python/audio_to_guitar_tab.py riff.mp3 --output pdf-tab --detail balanced
+python python/audio_to_guitar_tab.py riff.mp3 --output melody-json
 ```
 
 Other scripts: `02-convert-file.sh` (upload), `05-follow-job-sse.sh` (Server-Sent Events), `08-usage.sh`.
