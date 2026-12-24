@@ -22,7 +22,8 @@ What comes out: printable guitar tablature PDF (`pdf-tab`), sheet music PDF (`pd
 
 - **Base URL:** `https://jam-jam.org/api/v1`
 - **Contract (OpenAPI 3):** <https://jam-jam.org/api/v1/openapi.json> (source of truth, read it for every field)
-- **Documentation:** [jam-jam.org/developers](https://jam-jam.org/developers/?utm_source=github&utm_medium=repo&utm_campaign=api-examples)
+- **Documentation:** [jam-jam.org/developers](https://jam-jam.org/developers/?utm_source=github&utm_medium=repo&utm_campaign=api-examples) · [MCP server repo (`jam-convert-mcp`)](https://github.com/titouannwtt/jam-convert-mcp) · [npm (`@jam-jam/convert-mcp`)](https://www.npmjs.com/package/@jam-jam/convert-mcp)
+- **Server compute quotas vs local browser tools:** heavy server jobs (mastering renders, stem separation, audio conversion) enforce server API quotas to keep compute reliable. For interactive single-track work with zero server load, use the 100% local browser tools ([AI Mastering](https://jam-jam.org/mastering/), [6-Stem Splitter](https://jam-jam.org/stem-splitter/), [Audio to Guitar Tab](https://jam-jam.org/melody-detector/)) with no sign-up.
 
 The examples were written against contract version 0.7.0. If this README and the contract ever disagree, the contract wins.
 
