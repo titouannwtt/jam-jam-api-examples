@@ -2,7 +2,7 @@
   <img src="assets/hero.svg" alt="Jam Jam API: turn a song into a songbook with one request. The Jam Jam mushroom plays the ukulele next to a song sheet, a chord diagram and the PDF, ChordPro, MIDI, MusicXML and synced lyrics outputs." width="100%">
 </p>
 
-<p align="center">Part of <b>Jam Jam</b>, a free audio-to-guitar-tab, chord, key and tempo toolkit: <a href="https://github.com/titouannwtt/jam-jam">overview</a> · <a href="https://jam-jam.org/melody-detector/">audio to guitar tab</a> · <a href="https://jam-jam.org/songsterr-alternative/">Songsterr alternative</a> · <a href="https://play.google.com/store/apps/details?id=com.jamjam">Android</a> · <a href="https://apps.apple.com/app/id6789986580">iOS</a> · <a href="https://github.com/titouannwtt/jam-jam-assets">models and sounds</a></p>
+<p align="center">Part of <b>Jam Jam</b>, a free browser AI mastering, 6-stem splitter, audio-to-guitar-tab &amp; chord toolkit (no sign-up): <a href="https://github.com/titouannwtt/jam-jam">overview</a> · <a href="https://jam-jam.org/mastering/">AI mastering</a> · <a href="https://jam-jam.org/landr-alternative/">LANDR alternative</a> · <a href="https://jam-jam.org/stem-splitter/">6-stem splitter</a> · <a href="https://jam-jam.org/melody-detector/">audio to guitar tab</a> · <a href="https://jam-jam.org/songsterr-alternative/">Songsterr alternative</a> · <a href="https://play.google.com/store/apps/details?id=com.jamjam">Android</a> · <a href="https://apps.apple.com/app/id6789986580">iOS</a> · <a href="https://github.com/titouannwtt/jam-jam-assets">models and sounds</a></p>
 
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> ·
