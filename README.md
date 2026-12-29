@@ -7,11 +7,11 @@
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="#audio-to-guitar-tab-pdf-ascii-json-midi-musicxml"><b>Audio to Guitar Tab</b></a> ·
-  <a href="#how-a-job-works"><b>How a job works</b></a> ·
+  <a href="#music-theory-and-loudness"><b>Theory &amp; Loudness</b></a> ·
+  <a href="#stem-separation-ai-music-detection-and-social"><b>Stems, AI Detection &amp; Social</b></a> ·
   <a href="#mastering"><b>Mastering</b></a> ·
   <a href="#api-keys-and-scopes"><b>Keys and scopes</b></a> ·
-  <a href="#main-endpoints"><b>Endpoints</b></a> ·
-  <a href="#give-the-api-to-an-ai-assistant"><b>AI assistants</b></a>
+  <a href="#main-endpoints"><b>Endpoints</b></a>
 </p>
 
 ## What is this?
@@ -65,7 +65,7 @@ curl/15-audio-to-guitar-tab.sh solo.mp3 pdf-tab   # MP3/WAV/FLAC -> printable gu
 
 ## Audio to Guitar Tab (PDF, ASCII, JSON, MIDI, MusicXML)
 
-Transcribe any local audio file (MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, AIFF, WebM) into a printable guitar tab PDF (`pdf-tab`), sheet music PDF (`pdf-sheet`), 6-string ASCII tab (`ascii-tab`), structured melody JSON (`melody-json`), `midi`, or `musicxml` through `POST /api/v1/jobs` (or via MCP with `jj_audio_to_tab` in `@jam-jam/convert-mcp`):
+Transcribe any local audio file (MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, AIFF, WebM) into a printable guitar tab PDF (`pdf-tab`), sheet music PDF (`pdf-sheet`), 6-string ASCII tab (`ascii-tab`), structured melody JSON (`melody-json`), `midi`, or `musicxml` through `POST /api/v1/jobs` (or via MCP with `jj_convert_file` in `@jam-jam/convert-mcp`):
 
 ```sh
 # curl
@@ -172,6 +172,65 @@ while job["phase"] not in ("done", "failed", "cancelled"):
 
 </details>
 
+## Music Theory and Loudness
+
+The REST API exposes instant pure-CPU music theory routes (no upload, sub-millisecond response) and native Rust ITU-R BS.1770-4 loudness metering:
+
+- **Public catalog lookups (no scope required; include your API key when calling through Cloudflare WAF):**
+  - `GET /v1/theory/tunings?instrument=guitar&a4=440` (21 instruments, 79 tunings, custom `a4` between 380 and 480 Hz)
+  - `GET /v1/theory/scales?root=D&id=dorian` (16 scales with intervals, notes and pitch classes)
+  - `GET /v1/theory/chords?root=C&family=minor` (36 chord qualities) and `GET /v1/theory/chords/{symbol}` (supports sharps and slash chords URL-encoded, e.g. `Am7`, `C%23m7`, `G%2FB`)
+- **ChordPro transposition, optimal guitar Capo and key detection (`convert:read`):**
+  - `POST /v1/theory/transpose`: transposes ChordPro brackets or chord lines and returns top-3 optimal guitar Capo positions (`0..11`) scored by open-chord playability
+  - `POST /v1/theory/detect-key`: detects harmonic key, relative key, confidence and ranked candidates from a chord progression
+- **Native ITU-R BS.1770-4 loudness meter (`mastering:read`):**
+  - `POST /v1/audio/loudness`: measures Integrated/Short-Term/Momentary LUFS, Loudness Range (LRA), 4x True Peak (dBTP), sample peak (dBFS), mono-fold loudness and streaming gain targets (Spotify, Apple Music, YouTube, Tidal, SoundCloud, EBU R128)
+
+```sh
+# curl
+curl/16-theory.sh tunings guitar 432
+curl/16-theory.sh scales D dorian
+curl/16-theory.sh chord "G/B"
+curl/16-theory.sh transpose 2
+curl/16-theory.sh detect-key
+curl/17-audio-loudness.sh samples/test-tone.wav
+
+# JavaScript (Node 20+)
+node javascript/theory.mjs transpose 2
+node javascript/theory.mjs detect-key
+node javascript/loudness.mjs samples/test-tone.wav
+
+# Python (3.10+)
+python python/theory.py transpose 2
+python python/theory.py detect-key
+python python/loudness.py samples/test-tone.wav
+```
+
+## Stem Separation, AI Music Detection and Social
+
+- **Stem Separation (`/v1/stem-tool/*`, scopes `convert:read` + `stems:write`):** separate into 2 (`vocals`, `instrumental`) or 4 (`vocals`, `drums`, `bass`, `other`) stems as 320 kbps MP3 or 24-bit FLAC, then collect signed 60-second download URLs (`stems.zip` or individual files).
+- **AI Music Detection (`/v1/ai-music/*`, scopes `queue:read` + `audio:write`):** dual spectral and temporal audio analysis returning `signals-detected`, `no-signals`, or `inconclusive` (when spectral and temporal signals disagree or stay near threshold).
+- **Public Social Profiles (`/v1/users/{handle}*`, `/v1/me/following`, scope `social:read`):** read-only access to published profiles, songs and playlists.
+
+```sh
+# curl
+curl/18-stem-tool.sh capabilities
+curl/18-stem-tool.sh submit track.mp3 fast 4 mp3
+curl/19-ai-music-detection.sh availability
+curl/19-ai-music-detection.sh submit track.mp3
+curl/20-social-profile.sh profile moutonneux
+
+# JavaScript (Node 20+)
+node javascript/stem-tool.mjs separate track.mp3 fast 4 flac
+node javascript/ai-music.mjs analyze track.mp3
+node javascript/social.mjs songs moutonneux
+
+# Python (3.10+)
+python python/stem_tool.py separate track.mp3 fast 4 mp3
+python python/ai_music.py analyze track.mp3
+python python/social.py songs moutonneux
+```
+
 ## How a job works
 
 <p align="center"><img src="assets/job-lifecycle.svg" alt="Send a file, a URL or text to POST /jobs. The job goes from queued to running to done; follow it by polling GET /jobs/{id} with Retry-After, or with Server-Sent Events. Then download the result file or the songbook JSON. Files and results expire after 24 hours." width="100%"></p>
@@ -189,7 +248,7 @@ Jam Jam masters your track on the server: it analyses the file, balances the ton
 - **Input:** WAV, MP3, FLAC, Ogg, AAC, M4A and similar, 200 MB and 10 minutes at most. Mono or stereo (beyond two channels, the first two are used).
 - **Output:** a WAV at 48 kHz, 16-bit (`format=wav-pcm16`, the default), 24-bit (`wav-pcm24`) or 32-bit float (`wav-f32`), named `<name>-master.wav`. Kept for 24 hours; downloading again is free.
 - **Presets:** five are built in and read-only, used as `preset=builtin:<id>`: `builtin:balanced`, `builtin:warm`, `builtin:bright`, `builtin:punchy`, `builtin:crushed`. You can save up to 50 of your own (name of 60 characters at most) and use their uuid. Or send the settings inline as `settings`. A render takes exactly one of `preset` and `settings`.
-- **Settings** (`MasteringSettingsV1`): `autoEq`, `lows`, `mids`, `highs`, `deEss`, `width`, `loudness`, `destruct` (each a `value` and `enabled`), a `target` (`streaming`, `apple`, `deezer`, `podcast`, `club`) and `normalize`. Ranges and steps are in `GET /mastering/capabilities`; a value outside its range or off its step answers `422 invalid-settings` with one entry per problem. Example: [`samples/mastering-settings.json`](samples/mastering-settings.json).
+- **Settings** (`MasteringSettingsV1`, current `engineVersion: 12`): `autoEq`, `deEss`, `width`, `loudness`, `destruct` (`0..200`, step `1`), `lows`, `mids`, `highs` (`-18..+18 dB`, step `0.1`), a `target` (`streaming`, `apple`, `deezer`, `podcast`, `club`) and `normalize`. Live ranges and steps are always returned by `GET /mastering/capabilities`; a value outside its range or off its step answers `422 invalid-settings` with one entry per problem. Example: [`samples/mastering-settings.json`](samples/mastering-settings.json).
 - **Availability and rate control:** `GET /mastering/capabilities` with your key returns live capabilities (`renderAllowed`, `quota`) and a render answers `X-Mastering-Quota-*` headers. A render is counted when submitted and refunded if it fails or is cancelled; exceeding the server rate returns `429 quota-exhausted` with a `Retry-After` header.
 - **Idempotency:** `Idempotency-Key` is required on every Mastering write: 16 to 80 characters among `A-Za-z0-9_-` (the examples use a fresh UUID). Replaying it with the same body returns the same result without a second charge.
 
@@ -296,6 +355,11 @@ The API exposes live usage balances, windows and reset times for your key throug
 | GET, DELETE | `/mastering/jobs/{id}` | `mastering:read`, `mastering:write` | Job state with the loudness before and after, or cancel and erase |
 | GET | `/mastering/jobs/{id}/result` | `mastering:read` | Download the mastered WAV |
 | GET | `/users/{handle}`, `/users/{handle}/songs`, `/users/{handle}/playlists`, `/me/followers`, `/me/following` | `social:read` | Read-only view of published profiles |
+| GET | `/theory/tunings`, `/theory/scales`, `/theory/chords`, `/theory/chords/{symbol}` | none | Music theory catalogs (21 instruments, 79 tunings, 16 scales, 36 chord qualities) |
+| POST | `/theory/transpose`, `/theory/detect-key` | `convert:read` | ChordPro/chord-line transposer with optimal guitar Capo suggestions, and harmonic key detection |
+| POST | `/audio/loudness` | `mastering:read` | Native ITU-R BS.1770-4 LUFS, LRA, 4x True Peak and streaming platform targets |
+| GET, POST, DELETE | `/stem-tool/capabilities`, `/stem-tool/jobs*` | `convert:read`, `stems:write` | Stem separation (2 or 4 stems, MP3 320k or FLAC 24-bit) |
+| GET, POST, DELETE | `/ai-music/availability`, `/ai-music/jobs*`, `/ai-music/history` | `queue:read`, `audio:write` | AI music acoustic signal analysis (`signals-detected`, `no-signals`, `inconclusive`) |
 
 The contract also covers the audio processing queue (`/audio`, `/queue`) and stem separation (`/stem-tool/*`). There is no social write: following, publishing and liking stay gestures made in the app (the only exception is the `publish` field on a song you own, with an explicit rights declaration).
 
